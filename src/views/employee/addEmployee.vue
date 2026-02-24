@@ -39,12 +39,12 @@
 </template>
 
 <script lang="ts">
-import { addEmployee } from '@/api/employee';
+import { addEmployee, queryEmployeeById, updateEmployee } from '@/api/employee';
 
 export default {
   data() {
     return {
-      optType: 'add',
+      optType: '',
       ruleForm: {
         username: '',
         name: '',
@@ -88,28 +88,49 @@ export default {
       }
     };
   },
+  created() {
+    this.optType = this.$route.query.id ? 'update' : 'add';
+    if (this.optType === 'update') {
+      queryEmployeeById(this.$route.query.id).then(res => {
+        if (res.data.code === 1) {
+          this.ruleForm = res.data.data;
+        }
+      })
+    }
+  },
   methods: {
     submitForm(formName, isContinue) {
       this.$refs[formName].validate((valid) => {
         if (valid) {
-          addEmployee(this.ruleForm).then(res => {
-            if (res.data.code === 1) {
-              this.$message.success('添加成功');
-              if (isContinue) {
-                this.ruleForm = {
-                  username: '',
-                  name: '',
-                  phone: '',
-                  sex: '1',
-                  idNumber: ''
-                };
+          if (this.optType === 'add') {
+            addEmployee(this.ruleForm).then(res => {
+              if (res.data.code === 1) {
+                this.$message.success('添加成功');
+                if (isContinue) {
+                  this.ruleForm = {
+                    username: '',
+                    name: '',
+                    phone: '',
+                    sex: '1',
+                    idNumber: ''
+                  };
+                } else {
+                  this.$router.push('/employee');
+                }
               } else {
-                this.$router.push('/employee');
+                this.$message.error(res.data.msg);
               }
-            } else {
-              this.$message.error(res.data.msg);
-            }
-          })
+            })
+          } else {
+            updateEmployee(this.ruleForm).then(res => {
+              if (res.data.code === 1) {
+                this.$message.success('修改成功');
+                this.$router.push('/employee');
+              } else {
+                this.$message.error(res.data.msg);
+              }
+            })
+          }
         }
       })
     }

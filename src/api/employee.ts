@@ -38,10 +38,36 @@ export const startOrStop = (params: any) =>
     }
   })
 
-// 启用禁用员工
+// 新增员工
 export const addEmployee = (data: any) =>
   request({
     'url': `/employee`,
     'method': 'post',
     data
   })
+
+// 修改员工
+export const queryEmployeeById = (id: number) =>
+  request({
+    'url': `/employee/${id}`,
+    'method': 'get'
+  })
+
+// 修改员工
+export const updateEmployee = (data: any) =>
+  request({
+    'url': `/employee`,
+    'method': 'put',
+    data
+  })
+
+// 删除员工
+export const deleteEmployee = (id: number) =>
+  request({
+    'url': `/employee`,
+    'method': 'delete',
+    'params': {
+      id: id
+    }
+  })
+
